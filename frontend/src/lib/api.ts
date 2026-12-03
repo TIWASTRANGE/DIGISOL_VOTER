@@ -16,7 +16,14 @@ api.interceptors.request.use((config) => {
 });
 
 api.interceptors.response.use(
-  (res) => res,
+  (res) => {
+    // A wrong NEXT_PUBLIC_API_URL usually returns an HTML page with status 200; fail loudly instead of handing pages a string.
+    if (!String(res.headers["content-type"] ?? "").includes("application/json")) {
+      console.error(`Expected JSON from ${res.config.baseURL}${res.config.url}, got ${res.headers["content-type"]}. Check NEXT_PUBLIC_API_URL.`);
+      return Promise.reject({ response: { status: res.status, data: { error: "The server sent an unexpected response. The API address may be misconfigured." } } });
+    }
+    return res;
+  },
   (err) => {
     if (err.response?.status === 401 && typeof window !== 'undefined') {
       localStorage.removeItem('admin_token');
