@@ -1,0 +1,218 @@
+@import "tailwindcss";
+
+/* DIGISOL Voting tokens: brand colours sampled from the DIGISOL GROUP logo. See design/DESIGN.md. */
+:root {
+  --brand: #2e3192;
+  --brand-dark: #1b1d5c;
+  --brand-ink: #14163f;
+  --brand-tint: #eef0fb;
+  --sky: #2299e6;
+  --sky-text: #1572b0;
+  --sky-tint: #e8f4fd;
+  --sky-light: #7cc4f5;
+
+  --page: #f5f7fc;
+  --line: #e4e7f2;
+  --muted: #5b6178;
+
+  /* Podium metals: fill + text-safe variant */
+  --gold: #f5b301;
+  --gold-text: #a16207;
+  --silver: #a9b4c7;
+  --silver-text: #64748b;
+  --bronze: #fb923c;
+  --bronze-text: #c2410c;
+
+  --success: #10b981;
+  --success-text: #047857;
+  --success-bg: #e8f8f1;
+  --warning-text: #92400e;
+  --warning-bg: #fffbeb;
+  --danger-text: #b91c1c;
+  --danger-bg: #fef2f2;
+}
+
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-tint: var(--brand-tint);
+  --color-sky: var(--sky);
+  --color-sky-text: var(--sky-text);
+  --color-sky-tint: var(--sky-tint);
+  --color-sky-light: var(--sky-light);
+  --color-page: var(--page);
+  --color-line: var(--line);
+  --color-ink: var(--brand-ink);
+  --color-muted: var(--muted);
+  --color-gold: var(--gold);
+  --color-gold-text: var(--gold-text);
+  --color-silver: var(--silver);
+  --color-silver-text: var(--silver-text);
+  --color-bronze: var(--bronze);
+  --color-bronze-text: var(--bronze-text);
+  --color-success: var(--success);
+  --color-success-text: var(--success-text);
+  --color-success-bg: var(--success-bg);
+  --color-warning-text: var(--warning-text);
+  --color-warning-bg: var(--warning-bg);
+  --color-danger-text: var(--danger-text);
+  --color-danger-bg: var(--danger-bg);
+  --font-sans: var(--font-jakarta);
+  --font-mono: var(--font-code);
+  --shadow-soft: 0 1px 2px rgb(20 22 63 / 0.04), 0 14px 40px -18px rgb(46 49 146 / 0.28);
+  --shadow-lift: 0 2px 4px rgb(20 22 63 / 0.05), 0 24px 60px -20px rgb(46 49 146 / 0.38);
+}
+
+@layer components {
+  .card {
+    @apply rounded-[28px] border border-white bg-white shadow-soft;
+  }
+
+  .btn {
+    @apply inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-2xl px-5 text-sm font-semibold whitespace-nowrap transition duration-150 select-none;
+    @apply focus-visible:ring-4 focus-visible:ring-sky/40 focus-visible:outline-none active:scale-[0.98];
+    @apply disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+  }
+  .btn-primary {
+    @apply bg-brand text-white shadow-[0_10px_24px_-10px_rgb(46_49_146/0.7)] hover:bg-brand-dark;
+  }
+  .btn-soft {
+    @apply bg-brand-tint text-brand hover:bg-[#e1e4f7];
+  }
+  .btn-sky {
+    @apply bg-sky-tint text-sky-text hover:bg-[#d6ebfb];
+  }
+  .btn-ghost {
+    @apply border border-line bg-white text-ink hover:bg-page;
+  }
+  .btn-success {
+    @apply bg-success-bg text-success-text hover:bg-[#d6f3e7];
+  }
+  .btn-danger {
+    @apply bg-danger-bg text-danger-text hover:bg-[#fde2e2];
+  }
+  .btn-on-dark {
+    @apply border border-white/25 bg-white/10 text-white hover:bg-white/20;
+  }
+  .btn-lg {
+    @apply h-14 px-7 text-base;
+  }
+  .btn-sm {
+    @apply h-9 rounded-xl px-3.5 text-[13px];
+  }
+  .btn-icon {
+    @apply h-10 w-10 rounded-xl px-0;
+  }
+
+  .input {
+    @apply h-12 w-full rounded-2xl border border-line bg-white px-4 text-[15px] text-ink transition outline-none placeholder:text-[#9aa0b4];
+    @apply focus:border-sky focus:ring-4 focus:ring-sky/15;
+    @apply disabled:cursor-not-allowed disabled:bg-page disabled:text-muted;
+  }
+  textarea.input {
+    @apply h-auto py-3 leading-relaxed;
+  }
+  .input-invalid {
+    @apply border-danger-text focus:border-danger-text focus:ring-danger-text/15;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-xl bg-sky-tint px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-sky-text;
+  }
+  .chip-brand {
+    @apply bg-brand-tint text-brand;
+  }
+  .chip-muted {
+    @apply bg-page text-muted;
+  }
+
+  /* Highlight block behind a word, like a marker stroke (large display text only: white on sky is 3.1:1). */
+  .highlight {
+    @apply mr-[0.08em] rounded-[0.22em] bg-sky px-[0.16em] text-white;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+}
+
+/* Soft wash behind the top of every page. */
+.wash {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 420px;
+  pointer-events: none;
+  background:
+    radial-gradient(55% 90% at 0% 0%, rgb(34 153 230 / 0.2), transparent 70%),
+    radial-gradient(45% 80% at 100% 0%, rgb(46 49 146 / 0.13), transparent 70%),
+    linear-gradient(180deg, #eaf3fd 0%, var(--page) 100%);
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+
+/* Native <dialog> modal; becomes a bottom sheet on phones. */
+dialog.modal {
+  margin: auto;
+  width: min(92vw, var(--modal-w, 520px));
+  max-width: none;
+  max-height: min(88vh, 900px);
+  padding: 0;
+  border: 0;
+  border-radius: 32px;
+  background: white;
+  color: var(--brand-ink);
+  box-shadow: var(--shadow-lift);
+}
+dialog.modal::backdrop {
+  background: rgb(20 22 63 / 0.5);
+  backdrop-filter: blur(3px);
+}
+dialog.modal[open] {
+  animation: modal-in 200ms ease-out;
+}
+@media (max-width: 639px) {
+  dialog.modal {
+    margin: auto 0 0;
+    width: 100%;
+    max-height: 92vh;
+    border-radius: 28px 28px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  dialog.modal[open] {
+    animation: sheet-in 240ms ease-out;
+  }
+}
+
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+}
+@keyframes sheet-in {
+  from { transform: translateY(40%); opacity: 0.4; }
+}
+@keyframes float {
+  from { transform: translateY(0); }
+  to { transform: translateY(-10px); }
+}
+@keyframes rise {
+  from { transform: scaleY(0.2); }
+}
+@keyframes pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.08); }
+}
+
+.animate-float { animation: float 5s ease-in-out infinite alternate; }
+.animate-rise { animation: rise 700ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both; transform-origin: bottom; }
+.animate-pop { animation: pop 420ms ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+body {
+  background: var(--page);
+  /* Plus Jakarta Sans has a narrow space; without this, phrases read as one word at small sizes. */
+  word-spacing: 0.06em;
+}
