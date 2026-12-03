@@ -59,7 +59,7 @@ router.post('/', authenticateAdmin, [
  *                     role: { type: string }
  */
 router.post('/bulk', authenticateAdmin, [
-  body('nominees').isArray({ min: 1 }),
+  body('nominees').isArray({ min: 1, max: 1000 }),
   body('nominees.*.full_name').trim().notEmpty(),
   validate
 ], nomineeController.bulkCreate);

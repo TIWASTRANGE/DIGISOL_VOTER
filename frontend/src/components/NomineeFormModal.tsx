@@ -7,8 +7,21 @@ import api, { apiError } from "@/lib/api";
 import type { Nominee } from "@/lib/types";
 import { Avatar, Field, Modal, Spinner } from "@/components/ui";
 
-const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const MAX_PHOTO_MB = 5;
+export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+export const MAX_PHOTO_MB = 5;
+
+/** True if the file is an allowed photo; otherwise toasts why not. */
+export function isValidPhoto(file: File) {
+  if (!PHOTO_TYPES.includes(file.type)) {
+    toast.error("Choose a JPG, PNG or WebP image.");
+    return false;
+  }
+  if (file.size > MAX_PHOTO_MB * 1024 * 1024) {
+    toast.error(`That photo is over ${MAX_PHOTO_MB} MB. Choose a smaller one.`);
+    return false;
+  }
+  return true;
+}
 
 const toForm = (n: Nominee | "new") =>
   n === "new"
@@ -47,15 +60,7 @@ export function NomineeFormModal({
   }, [photoPreview]);
 
   function pickPhoto(file: File | undefined) {
-    if (!file) return;
-    if (!PHOTO_TYPES.includes(file.type)) {
-      toast.error("Choose a JPG, PNG or WebP image.");
-      return;
-    }
-    if (file.size > MAX_PHOTO_MB * 1024 * 1024) {
-      toast.error(`That photo is over ${MAX_PHOTO_MB} MB. Choose a smaller one.`);
-      return;
-    }
+    if (!file || !isValidPhoto(file)) return;
     setPhotoFile(file);
     setPhotoPreview(URL.createObjectURL(file));
   }

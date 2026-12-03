@@ -8,7 +8,22 @@ const toRow = (n) => ({
   photo_url: n.photo_url || null,
 });
 
+// Two nominees are the same person when name and email both match, ignoring case and surrounding spaces.
+const dupKey = (n) => `${(n.full_name || '').trim().toLowerCase()}|${(n.email || '').trim().toLowerCase()}`;
+
 const Nominee = {
+  dupKey,
+
+  // Keys of everyone already in the pool (optionally ignoring one id, for edits).
+  // ponytail: loads the whole pool; fine for an office-sized pool, move to a unique expression index if it grows large.
+  async existingKeys(exceptId) {
+    const rows = await prisma.nominee.findMany({
+      where: exceptId ? { id: { not: Number(exceptId) } } : undefined,
+      select: { full_name: true, email: true },
+    });
+    return new Set(rows.map(dupKey));
+  },
+
   findAll({ search, division } = {}) {
     return prisma.nominee.findMany({
       where: {

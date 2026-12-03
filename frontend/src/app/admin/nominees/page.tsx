@@ -5,18 +5,9 @@ import toast from "react-hot-toast";
 import { Plus, Trash2, Pencil, Search, Upload, Users, Mail } from "lucide-react";
 import api, { apiError } from "@/lib/api";
 import type { Nominee } from "@/lib/types";
-import { Avatar, EmptyState, Modal, PageLoader, Spinner, useConfirm } from "@/components/ui";
+import { Avatar, EmptyState, PageLoader, useConfirm } from "@/components/ui";
 import { NomineeFormModal } from "@/components/NomineeFormModal";
-
-function parseBulk(text: string) {
-  return text
-    .split("\n")
-    .map((line) => {
-      const [full_name, email, division, role] = line.split(",").map((s) => s.trim());
-      return { full_name, email: email || null, division: division || null, role: role || null };
-    })
-    .filter((n) => n.full_name);
-}
+import { BulkImportModal } from "@/components/BulkImportModal";
 
 export default function NomineesPage() {
   const [nominees, setNominees] = useState<Nominee[]>([]);
@@ -24,8 +15,6 @@ export default function NomineesPage() {
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<Nominee | "new" | null>(null);
   const [showBulk, setShowBulk] = useState(false);
-  const [bulkText, setBulkText] = useState("");
-  const [saving, setSaving] = useState(false);
   const [confirm, confirmDialog] = useConfirm();
 
   async function load() {
@@ -51,8 +40,6 @@ export default function NomineesPage() {
     return nominees.filter((n) => [n.full_name, n.division, n.role, n.email].some((v) => v?.toLowerCase().includes(q)));
   }, [nominees, search]);
 
-  const bulkParsed = useMemo(() => parseBulk(bulkText), [bulkText]);
-
   async function remove(n: Nominee) {
     const ok = await confirm({ title: `Remove ${n.full_name}?`, message: "They'll be removed from the nominee pool.", confirmLabel: "Remove", tone: "danger" });
     if (!ok) return;
@@ -62,22 +49,6 @@ export default function NomineesPage() {
       load();
     } catch (err) {
       toast.error(apiError(err, "Couldn't remove this nominee."));
-    }
-  }
-
-  async function saveBulk(e: React.FormEvent) {
-    e.preventDefault();
-    setSaving(true);
-    try {
-      await api.post("/nominees/bulk", { nominees: bulkParsed });
-      toast.success(`${bulkParsed.length} nominees added`);
-      setShowBulk(false);
-      setBulkText("");
-      load();
-    } catch (err) {
-      toast.error(apiError(err, "Couldn't add those nominees."));
-    } finally {
-      setSaving(false);
     }
   }
 
@@ -92,7 +63,7 @@ export default function NomineesPage() {
         </div>
         <div className="flex gap-2">
           <button onClick={() => setShowBulk(true)} className="btn btn-ghost">
-            <Upload size={17} /> Bulk add
+            <Upload size={17} /> Import Excel
           </button>
           <button onClick={() => setEditing("new")} className="btn btn-primary">
             <Plus size={18} /> Add nominee
@@ -127,7 +98,7 @@ export default function NomineesPage() {
               action={
                 <div className="flex gap-2">
                   <button onClick={() => setShowBulk(true)} className="btn btn-ghost">
-                    <Upload size={17} /> Bulk add
+                    <Upload size={17} /> Import Excel
                   </button>
                   <button onClick={() => setEditing("new")} className="btn btn-primary">
                     <Plus size={18} /> Add nominee
@@ -181,52 +152,7 @@ export default function NomineesPage() {
         onSaved={load}
       />
 
-      {/* Bulk add */}
-      <Modal
-        open={showBulk}
-        onClose={() => setShowBulk(false)}
-        title="Bulk add nominees"
-        description="Paste one person per line: name, email, division, role. Only the name is required."
-        width={640}
-        footer={
-          <>
-            <button type="button" className="btn btn-ghost" onClick={() => setShowBulk(false)}>
-              Cancel
-            </button>
-            <button type="submit" form="bulk-form" className="btn btn-primary" disabled={saving || bulkParsed.length === 0}>
-              {saving && <Spinner />} Add {bulkParsed.length || ""} nominees
-            </button>
-          </>
-        }
-      >
-        <form id="bulk-form" onSubmit={saveBulk} className="space-y-4">
-          <label htmlFor="bulk" className="sr-only">
-            Nominees, one per line
-          </label>
-          <textarea
-            id="bulk"
-            rows={8}
-            className="input font-mono text-sm"
-            placeholder={"Ada Obi, ada@digisolgroup.net, Engineering, Developer\nTunde Bello, , Sales, Account Manager"}
-            value={bulkText}
-            onChange={(e) => setBulkText(e.target.value)}
-            autoFocus
-          />
-          {bulkParsed.length > 0 && (
-            <div className="rounded-2xl bg-page p-4">
-              <p className="text-sm font-bold">{bulkParsed.length} nominees detected</p>
-              <ul className="mt-3 flex flex-wrap gap-1.5">
-                {bulkParsed.slice(0, 12).map((n, i) => (
-                  <li key={i} className="chip chip-brand">
-                    {n.full_name}
-                  </li>
-                ))}
-                {bulkParsed.length > 12 && <li className="chip chip-muted">+{bulkParsed.length - 12} more</li>}
-              </ul>
-            </div>
-          )}
-        </form>
-      </Modal>
+      {showBulk && <BulkImportModal existing={nominees} onClose={() => setShowBulk(false)} onDone={load} />}
     </div>
   );
 }

@@ -1,6 +1,8 @@
 const Nominee = require('../models/Nominee');
 const storage = require('../lib/storage');
 
+const DUPLICATE = 'Someone with this name and email is already in the nominee pool.';
+
 const nomineeController = {
   async list(req, res) {
     try {
@@ -16,6 +18,9 @@ const nomineeController = {
 
   async create(req, res) {
     try {
+      if ((await Nominee.existingKeys()).has(Nominee.dupKey(req.body))) {
+        return res.status(409).json({ error: DUPLICATE });
+      }
       const nominee = await Nominee.create(req.body);
       res.status(201).json(nominee);
     } catch (err) {
@@ -23,10 +28,19 @@ const nomineeController = {
     }
   },
 
+  // Adds every row that isn't already in the pool (or repeated earlier in the same upload); reports the rest as skipped.
   async bulkCreate(req, res) {
     try {
-      const created = await Nominee.bulkCreate(req.body.nominees);
-      res.status(201).json({ count: created.length, nominees: created });
+      const seen = await Nominee.existingKeys();
+      const fresh = [];
+      const skipped = [];
+      for (const n of req.body.nominees) {
+        const key = Nominee.dupKey(n);
+        (seen.has(key) ? skipped : fresh).push(n);
+        seen.add(key);
+      }
+      const created = fresh.length ? await Nominee.bulkCreate(fresh) : [];
+      res.status(201).json({ count: created.length, nominees: created, skipped });
     } catch (err) {
       res.status(500).json({ error: 'Server error' });
     }
@@ -34,6 +48,10 @@ const nomineeController = {
 
   async update(req, res) {
     try {
+      const current = await Nominee.findById(req.params.id);
+      if (current && (await Nominee.existingKeys(current.id)).has(Nominee.dupKey({ ...current, ...req.body }))) {
+        return res.status(409).json({ error: DUPLICATE });
+      }
       const nominee = await Nominee.update(req.params.id, req.body);
       if (!nominee) {
         return res.status(404).json({ error: 'Nominee not found' });
