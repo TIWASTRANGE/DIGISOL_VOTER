@@ -90,7 +90,7 @@ export function Ballot({
   const pct = ballot.positions.length ? Math.round((done / ballot.positions.length) * 100) : 0;
 
   return (
-    <div className="relative min-h-screen pb-32">
+    <div className="relative min-h-screen overflow-x-clip pb-32">
       <div className="wash" />
       {topBar}
       <header className="relative z-10 mx-auto flex w-full max-w-4xl items-center justify-between px-4 py-5 sm:px-6">
@@ -107,14 +107,14 @@ export function Ballot({
       </header>
 
       <main className="relative z-10 mx-auto w-full max-w-4xl space-y-6 px-4 sm:px-6">
-        <section className="card relative overflow-hidden p-6 sm:p-8">
+        <section className="card relative overflow-hidden p-5 sm:p-8">
           <div className="absolute inset-x-0 top-0 h-1.5 bg-sky" aria-hidden="true" />
           <div className="flex flex-wrap gap-2">
-            <span className="chip">{ballot.positions.length} categories</span>
+            <span className="chip">{ballot.positions.length} {ballot.positions.length === 1 ? "category" : "categories"}</span>
             <span className="chip chip-brand">{isDirect ? "Pick one per category" : "Pick several per category"}</span>
             {allowSkip && <span className="chip chip-muted">Skipping allowed</span>}
           </div>
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">{ballot.election.title}</h1>
+          <h1 className="mt-4 text-[1.75rem] leading-tight font-extrabold tracking-tight break-words sm:text-4xl">{ballot.election.title}</h1>
           {ballot.election.description && <p className="mt-2 max-w-2xl text-muted">{ballot.election.description}</p>}
           {ballot.voter_name && <p className="mt-4 text-sm text-muted">Voting as <span className="font-semibold text-ink">{ballot.voter_name}</span></p>}
         </section>
@@ -127,10 +127,10 @@ export function Ballot({
               key={pos.id}
               id={`position-${pos.id}`}
               aria-labelledby={`pos-title-${pos.id}`}
-              className={`card scroll-mt-6 p-5 sm:p-7 ${isMissing ? "ring-4 ring-danger-text/20" : ""}`}
+              className={`card scroll-mt-6 p-4 sm:p-7 ${isMissing ? "ring-4 ring-danger-text/20" : ""}`}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="flex items-start gap-3">
+                <div className="flex min-w-0 items-start gap-3">
                   <span
                     className={`grid h-10 w-10 shrink-0 place-items-center rounded-2xl text-sm font-extrabold ${
                       sel.length ? "bg-sky text-brand-ink" : "bg-brand-tint text-brand"
@@ -140,7 +140,7 @@ export function Ballot({
                     {sel.length ? <Check size={18} /> : index + 1}
                   </span>
                   <div>
-                    <h2 id={`pos-title-${pos.id}`} className="text-xl font-extrabold tracking-tight">
+                    <h2 id={`pos-title-${pos.id}`} className="text-lg font-extrabold tracking-tight break-words sm:text-xl">
                       {pos.title}
                     </h2>
                     {pos.description && <p className="mt-0.5 text-sm text-muted">{pos.description}</p>}
@@ -159,13 +159,13 @@ export function Ballot({
 
               <fieldset className="mt-5">
                 <legend className="sr-only">{pos.title}</legend>
-                <div className="grid gap-3 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   {pos.nominees.map((nom) => {
                     const checked = sel.includes(nom.position_nominee_id);
                     return (
                       <label
                         key={nom.position_nominee_id}
-                        className="group relative flex min-h-[76px] cursor-pointer items-center gap-4 rounded-3xl border-2 border-line bg-white p-3.5 pr-4 transition hover:border-sky/50 has-[:checked]:border-sky has-[:checked]:bg-sky-tint/60 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-sky/30"
+                        className="group relative flex min-h-[76px] min-w-0 cursor-pointer items-center gap-3 rounded-3xl border-2 border-line bg-white p-3 sm:gap-4 sm:p-3.5 sm:pr-4 transition hover:border-sky/50 has-[:checked]:border-sky has-[:checked]:bg-sky-tint/60 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-sky/30"
                       >
                         <input
                           type={isDirect ? "radio" : "checkbox"}
@@ -174,26 +174,26 @@ export function Ballot({
                           checked={checked}
                           onChange={(e) => toggle(pos, nom.position_nominee_id, e.target.checked)}
                         />
-                        <Avatar name={nom.full_name} src={nom.photo_url} className="h-14 w-14 rounded-2xl text-base" />
+                        <Avatar name={nom.full_name} src={nom.photo_url} className="h-12 w-12 rounded-2xl text-sm sm:h-14 sm:w-14 sm:text-base" />
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-base font-bold">{nom.full_name}</span>
+                          <span className="line-clamp-2 block text-[15px] leading-snug font-bold break-words sm:text-base">{nom.full_name}</span>
                           {(nom.division || nom.role) && (
                             <span className="mt-1.5 flex flex-wrap gap-1.5">
-                              {nom.division && <span className="chip px-2.5 py-1">{nom.division}</span>}
-                              {nom.role && <span className="chip chip-brand px-2.5 py-1">{nom.role}</span>}
+                              {nom.division && <span className="chip max-w-full px-2.5 py-1 whitespace-normal">{nom.division}</span>}
+                              {nom.role && <span className="chip chip-brand max-w-full px-2.5 py-1 whitespace-normal">{nom.role}</span>}
                             </span>
                           )}
                         </span>
                         <span
                           aria-hidden="true"
-                          className={`grid h-10 w-10 shrink-0 place-items-center rounded-full border-[3px] transition ${
+                          className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border-[3px] transition sm:h-10 sm:w-10 ${
                             checked ? "border-sky bg-sky text-white" : "border-sky/40 text-transparent group-hover:text-sky/40"
                           }`}
                         >
-                          <Check size={20} strokeWidth={3} className={checked ? "animate-pop" : ""} />
+                          <Check size={18} strokeWidth={3} className={checked ? "animate-pop" : ""} />
                         </span>
                         {checked && (
-                          <span className="absolute -top-3 right-5 rounded-lg bg-sky px-2 py-0.5 text-[11px] font-bold text-brand-ink">Your pick</span>
+                          <span className="absolute -top-3 right-4 rounded-lg bg-sky px-2 py-0.5 text-[11px] font-bold text-brand-ink">Your pick</span>
                         )}
                       </label>
                     );
@@ -207,7 +207,7 @@ export function Ballot({
 
       {/* Sticky submit bar */}
       <div className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-        <div className="mx-auto flex max-w-4xl items-center gap-4 rounded-[24px] border border-white bg-white/90 p-3 pl-5 shadow-lift backdrop-blur">
+        <div className="mx-auto flex max-w-4xl items-center gap-3 rounded-[24px] border border-white bg-white/90 p-2.5 pl-4 shadow-lift backdrop-blur sm:gap-4 sm:p-3 sm:pl-5">
           <div className="min-w-0 flex-1">
             <p className="text-sm font-bold tabular-nums">
               {done} of {ballot.positions.length} categories done
@@ -216,7 +216,7 @@ export function Ballot({
               <div className="h-full rounded-full bg-sky transition-all duration-500" style={{ width: `${pct}%` }} />
             </div>
           </div>
-          <button onClick={review} className="btn btn-primary btn-lg px-5 sm:px-7">
+          <button onClick={review} className="btn btn-primary btn-lg shrink-0 px-5 sm:px-7">
             Review <span className="hidden sm:inline">&amp; submit</span>
           </button>
         </div>
@@ -248,7 +248,7 @@ export function Ballot({
                 {names.length ? (
                   <ul className="mt-2 space-y-2">
                     {names.map((n) => (
-                      <li key={n.position_nominee_id} className="flex items-center gap-2.5 font-bold">
+                      <li key={n.position_nominee_id} className="flex min-w-0 items-center gap-2.5 font-bold break-words">
                         <Avatar name={n.full_name} src={n.photo_url} className="h-8 w-8 rounded-lg text-[11px]" />
                         {n.full_name}
                       </li>
