@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import toast from "react-hot-toast";
-import { ArrowLeft, Send, XCircle, Trash2, Settings, Users, BarChart3, Ticket, Layers, Radio, CalendarClock } from "lucide-react";
+import { ArrowLeft, Send, XCircle, Trash2, Settings, Users, BarChart3, Ticket, Layers, Radio, CalendarClock, Eye } from "lucide-react";
 import api, { apiError } from "@/lib/api";
 import type { Election, Position, Nominee, VoterGroup, Voucher } from "@/lib/types";
 import { PageLoader, Segmented, StatusBadge, useConfirm, EmptyState } from "@/components/ui";
@@ -144,6 +144,9 @@ export default function ElectionDetailPage() {
                   <XCircle size={17} /> Close voting
                 </button>
               )}
+              <Link href={`/admin/elections/${id}/preview`} className="btn btn-ghost">
+                <Eye size={17} /> Preview ballot
+              </Link>
               {!isDraft && (
                 <Link href={`/admin/elections/${id}/results`} className="btn btn-soft">
                   <BarChart3 size={17} /> View results

@@ -69,6 +69,43 @@ const votingController = {
     }
   },
 
+  // Admin preview: the same ballot a voter gets, for any status, with no voucher. group_id previews a group's ballot.
+  async preview(req, res) {
+    try {
+      const election = await prisma.election.findUnique({
+        where: { id: Number(req.params.id) },
+        include: { groups: { orderBy: { name: 'asc' }, select: { id: true, name: true } } },
+      });
+      if (!election) {
+        return res.status(404).json({ error: 'Election not found' });
+      }
+      const groupId = req.query.group_id ? Number(req.query.group_id) : null;
+      if (groupId && !election.groups.some((g) => g.id === groupId)) {
+        return res.status(400).json({ error: 'That voter group is not part of this election' });
+      }
+
+      const positions = await Vote.getBallot(election.id, groupId);
+      if (election.shuffle_candidates) positions.forEach((p) => shuffle(p.nominees));
+
+      res.json({
+        election: {
+          id: election.id,
+          title: election.title,
+          description: election.description,
+          voting_method: election.voting_method,
+          require_voter_name: election.require_voter_name,
+          allow_skip_positions: election.allow_skip_positions
+        },
+        voucher_id: null,
+        positions,
+        groups: election.groups
+      });
+    } catch (err) {
+      console.error('preview failed:', err);
+      res.status(500).json({ error: 'Server error' });
+    }
+  },
+
   async submitBallot(req, res) {
     const { voter_name } = req.body;
     const voucherId = Number(req.body.voucher_id);

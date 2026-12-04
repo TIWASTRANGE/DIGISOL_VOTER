@@ -40,6 +40,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
 
   if (isLogin) return <>{children}</>;
   if (!token) return null;
+  // The ballot preview shows the voter screen full-page, without admin chrome.
+  if (pathname.endsWith("/preview")) return <>{children}</>;
 
   function handleLogout() {
     localStorage.removeItem("admin_token");

@@ -75,7 +75,7 @@ export interface BallotData {
     require_voter_name: boolean;
     allow_skip_positions: boolean;
   };
-  voucher_id: number;
+  voucher_id: number | null; // null in an admin preview
   positions: BallotPosition[];
 }
 

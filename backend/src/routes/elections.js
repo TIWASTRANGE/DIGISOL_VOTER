@@ -1,8 +1,9 @@
 const router = require('express').Router();
-const { body, param } = require('express-validator');
+const { body, param, query } = require('express-validator');
 const { validate } = require('../middleware/validate');
 const { authenticateAdmin } = require('../middleware/auth');
 const electionController = require('../controllers/electionController');
+const votingController = require('../controllers/votingController');
 
 /**
  * @swagger
@@ -87,6 +88,25 @@ router.put('/:id', authenticateAdmin, [
   body('title').optional().trim().notEmpty(),
   validate
 ], electionController.update);
+
+/**
+ * @swagger
+ * /api/elections/{id}/preview:
+ *   get:
+ *     tags: [Elections]
+ *     summary: Preview the ballot exactly as voters will see it (no voucher, nothing is recorded)
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - in: query
+ *         name: group_id
+ *         description: Preview the ballot of a voucher in this voter group
+ *         schema: { type: integer }
+ */
+router.get('/:id/preview', authenticateAdmin, [
+  param('id').isInt(),
+  query('group_id').optional().isInt(),
+  validate
+], votingController.preview);
 
 /**
  * @swagger
